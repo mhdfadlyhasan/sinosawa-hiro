@@ -47,7 +47,7 @@ export function GameScreen({
 
   const levelProgress = atMaxLevel
     ? 'Max level'
-    : `${state.cleanStreak} / ${config.cleanStreakForLevelUp} clean to level ${
+    : `${state.cleanStreak} / ${config.cleanStreakForLevelUp} correct to level ${
         state.level + 1
       }`;
 

@@ -258,11 +258,11 @@ export function submitAnswer(state: GameState, now: number): GameState {
   const points = wasFirstAttempt
     ? config.cleanPoints
     : config.correctedPoints;
-  let cleanStreak = wasFirstAttempt ? state.cleanStreak + 1 : 0;
+  let cleanStreak = state.cleanStreak + 1;
   let level = state.level;
   let levelUpAt = state.levelUpAt;
 
-  if (wasFirstAttempt && cleanStreak >= config.cleanStreakForLevelUp) {
+  if (cleanStreak >= config.cleanStreakForLevelUp) {
     if (level < config.maxSyllables) {
       level += 1;
       levelUpAt = now;

@@ -38,7 +38,7 @@ export function StartScreen({ records, onStart }: StartScreenProps) {
             <strong>+{config.correctedPoints}</strong> corrected
           </span>
           <span>
-            Level up every <strong>{config.cleanStreakForLevelUp}</strong> clean
+            Level up every <strong>{config.cleanStreakForLevelUp}</strong> correct
           </span>
         </div>
       </header>

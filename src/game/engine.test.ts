@@ -39,10 +39,32 @@ describe('game engine', () => {
     state = submitAnswer(state, NOW + 200);
 
     expect(state.score).toBe(config.correctedPoints);
-    expect(state.cleanStreak).toBe(0);
+    expect(state.cleanStreak).toBe(1);
     expect(state.cleanCount).toBe(0);
     expect(state.missed).toHaveLength(1);
     expect(state.mistakes[units[0]]).toBe(1);
+  });
+
+  it('keeps the clean streak after a wrong answer is later corrected', () => {
+    let state = createRun('hangul', NOW);
+    let clock = NOW;
+
+    clock += 1000;
+    state = updateInput(state, state.current.answer);
+    state = submitAnswer(state, clock);
+    expect(state.cleanStreak).toBe(1);
+
+    clock += config.feedbackDelayMs;
+    state = tick(state, clock);
+
+    clock += 1000;
+    state = updateInput(state, 'wrong');
+    state = submitAnswer(state, clock);
+    state = updateInput(state, state.current.answer);
+    state = submitAnswer(state, clock + 100);
+
+    expect(state.cleanStreak).toBe(2);
+    expect(state.cleanCount).toBe(1);
   });
 
   it('does not double-count repeated wrong attempts on the same prompt', () => {
@@ -119,11 +141,11 @@ describe('game engine', () => {
     expect(state.current.units).toHaveLength(config.startingLevel + 1);
   });
 
-  it('resets the clean streak on a wrong answer without lowering the level', () => {
+  it('resets the clean streak after too many wrong attempts without lowering the level', () => {
     let state = createRun('hangul', NOW);
     let clock = NOW;
 
-    for (let index = 0; index < config.cleanStreakForLevelUp; index += 1) {
+    for (let index = 0; index < config.cleanStreakForLevelUp - 1; index += 1) {
       clock += 1000;
       state = updateInput(state, state.current.answer);
       state = submitAnswer(state, clock);
@@ -131,14 +153,17 @@ describe('game engine', () => {
       state = tick(state, clock);
     }
 
-    expect(state.level).toBe(2);
+    expect(state.cleanStreak).toBe(config.cleanStreakForLevelUp - 1);
+    expect(state.level).toBe(config.startingLevel);
 
-    clock += 1000;
-    state = updateInput(state, 'wrong');
-    state = submitAnswer(state, clock);
+    for (let attempt = 0; attempt < config.maxWrongAttempts; attempt += 1) {
+      clock += 1000;
+      state = updateInput(state, 'wrong');
+      state = submitAnswer(state, clock);
+    }
 
     expect(state.cleanStreak).toBe(0);
-    expect(state.level).toBe(2);
+    expect(state.level).toBe(config.startingLevel);
   });
 
   it('ends the run when the question timer expires', () => {
