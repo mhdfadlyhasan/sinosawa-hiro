@@ -29,6 +29,9 @@ export function StartScreen({ records, onStart }: StartScreenProps) {
 
         <div className="rules-strip" aria-label="Game settings">
           <span>
+            <strong>{config.maxHearts}</strong> hearts
+          </span>
+          <span>
             <strong>{config.questionTimeLimitMs / 1000}s</strong> per prompt
           </span>
           <span>

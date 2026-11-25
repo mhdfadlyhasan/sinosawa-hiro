@@ -472,6 +472,32 @@ td.date-cell {
   font-weight: 400;
 }
 
+.hearts {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  font-size: 0.9rem;
+  line-height: 1;
+}
+
+.heart {
+  transition: color 160ms ease, transform 160ms ease;
+}
+
+.heart.is-full {
+  color: var(--bad);
+  filter: drop-shadow(0 0 6px color-mix(in srgb, var(--bad) 45%, transparent));
+}
+
+.heart.is-empty {
+  color: var(--dim);
+  opacity: 0.45;
+}
+
 .run-clock {
   display: inline-flex;
   align-items: baseline;

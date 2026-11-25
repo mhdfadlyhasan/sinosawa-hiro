@@ -35,6 +35,9 @@ export const config = Object.freeze({
   maxWrongAttempts: Math.floor(
     numberFromEnv(import.meta.env.VITE_MAX_WRONG_ATTEMPTS, 3, 1, 100),
   ),
+  maxHearts: Math.floor(
+    numberFromEnv(import.meta.env.VITE_MAX_HEARTS, 3, 1, 99),
+  ),
   startingLevel: Math.floor(
     numberFromEnv(import.meta.env.VITE_STARTING_LEVEL, 1, 1, maxSyllables),
   ),

@@ -63,6 +63,9 @@ export function GameScreen({
   } else if (feedback?.kind === 'skip') {
     feedbackMessage = 'Skipped.';
     feedbackTone = 'is-warn';
+  } else if (feedback?.kind === 'timeout') {
+    feedbackMessage = "Time's up — moving on.";
+    feedbackTone = 'is-warn';
   } else if (feedback?.kind === 'limit') {
     feedbackMessage = 'Out of tries — moving on.';
     feedbackTone = 'is-warn';
@@ -85,6 +88,21 @@ export function GameScreen({
           <span className="mode-chip-native" lang={pack.id === 'hangul' ? 'ko' : 'ja'}>
             {pack.nativeLabel}
           </span>
+        </div>
+        <div
+          className="hearts"
+          role="img"
+          aria-label={`${state.hearts} of ${config.maxHearts} hearts remaining`}
+        >
+          {Array.from({ length: config.maxHearts }, (_, index) => (
+            <span
+              key={index}
+              className={`heart ${index < state.hearts ? 'is-full' : 'is-empty'}`}
+              aria-hidden="true"
+            >
+              ♥
+            </span>
+          ))}
         </div>
         <div className="run-clock">
           <span className="run-clock-label">Run</span>
@@ -112,7 +130,9 @@ export function GameScreen({
           {state.current.prompt}
         </div>
 
-        {(feedback?.kind === 'skip' || feedback?.kind === 'limit') && (
+        {(feedback?.kind === 'skip' ||
+          feedback?.kind === 'limit' ||
+          feedback?.kind === 'timeout') && (
           <div className="answer-reveal" role="status" aria-live="polite">
             <span className="answer-reveal-label">Answer</span>
             <span className="answer-reveal-value">{feedback.answer}</span>

@@ -85,11 +85,10 @@ describe('game engine', () => {
     }
   });
 
-  it('moves on and reveals the answer after three wrong attempts', () => {
+  it('loses a heart and moves on after three wrong attempts', () => {
     let state = createRun('hangul', NOW);
     const answer = state.current.answer;
     const units = state.current.units;
-    const startedAt = state.questionStartedAt;
 
     for (let attempt = 0; attempt < config.maxWrongAttempts; attempt += 1) {
       state = updateInput(state, 'wrong');
@@ -99,6 +98,8 @@ describe('game engine', () => {
     expect(state.feedback?.kind).toBe('limit');
     expect(state.feedback?.answer).toBe(answer);
     expect(state.locked).toBe(true);
+    expect(state.phase).toBe('playing');
+    expect(state.hearts).toBe(config.maxHearts - 1);
     expect(state.answeredCount).toBe(1);
     expect(state.missed).toHaveLength(1);
     expect(state.mistakes[units[0]]).toBe(1);
@@ -111,7 +112,7 @@ describe('game engine', () => {
     expect(state.questionNumber).toBe(2);
     expect(state.locked).toBe(false);
     expect(state.wrongAttempts).toBe(0);
-    expect(state.questionStartedAt).toBe(startedAt);
+    expect(state.questionStartedAt).toBe(limitAt + config.skipRevealMs);
   });
 
   it('levels up after a clean streak and uses longer prompts next', () => {
@@ -166,27 +167,58 @@ describe('game engine', () => {
     expect(state.level).toBe(config.startingLevel);
   });
 
-  it('ends the run when the question timer expires', () => {
+  it('loses a heart and reveals the answer when the question timer expires', () => {
     let state = createRun('hangul', NOW);
     const units = state.current.units;
+    const answer = state.current.answer;
+
     state = tick(state, NOW + config.questionTimeLimitMs);
 
-    expect(state.phase).toBe('finished');
-    expect(state.result).not.toBeNull();
+    expect(state.phase).toBe('playing');
+    expect(state.feedback?.kind).toBe('timeout');
+    expect(state.feedback?.answer).toBe(answer);
+    expect(state.locked).toBe(true);
+    expect(state.hearts).toBe(config.maxHearts - 1);
     expect(state.answeredCount).toBe(1);
-    expect(state.result?.answered).toBe(1);
     expect(state.mistakes[units[0]]).toBe(1);
+
+    state = tick(state, NOW + config.questionTimeLimitMs + config.skipRevealMs);
+    expect(state.questionNumber).toBe(2);
+    expect(state.locked).toBe(false);
+    expect(state.hearts).toBe(config.maxHearts - 1);
   });
 
-  it('ends the run on timeout without double-counting a wrong guess', () => {
+  it('does not double-count a wrong guess when the timer expires', () => {
     let state = createRun('hangul', NOW);
     state = updateInput(state, 'wrong');
     state = submitAnswer(state, NOW + 100);
     state = tick(state, NOW + config.questionTimeLimitMs);
 
-    expect(state.phase).toBe('finished');
+    expect(state.phase).toBe('playing');
     expect(state.missed).toHaveLength(1);
     expect(state.answeredCount).toBe(1);
+    expect(state.hearts).toBe(config.maxHearts - 1);
+  });
+
+  it('ends the run once all hearts are lost', () => {
+    let state = createRun('hangul', NOW);
+    let clock = NOW;
+
+    for (let heart = 0; heart < config.maxHearts; heart += 1) {
+      clock += config.questionTimeLimitMs;
+      state = tick(state, clock);
+
+      if (heart < config.maxHearts - 1) {
+        expect(state.phase).toBe('playing');
+        clock += config.skipRevealMs;
+        state = tick(state, clock);
+      }
+    }
+
+    expect(state.phase).toBe('finished');
+    expect(state.hearts).toBe(0);
+    expect(state.result).not.toBeNull();
+    expect(state.result?.answered).toBe(config.maxHearts);
   });
 
   it('blocks skipping until the unlock time', () => {
@@ -201,6 +233,7 @@ describe('game engine', () => {
     expect(state.locked).toBe(true);
     expect(state.feedback?.kind).toBe('skip');
     expect(state.feedback?.answer).toBe(state.current.answer);
+    expect(state.hearts).toBe(config.maxHearts - 1);
     expect(state.answeredCount).toBe(1);
 
     state = tick(state, skippedAt + config.skipRevealMs - 1);

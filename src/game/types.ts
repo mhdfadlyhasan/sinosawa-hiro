@@ -2,7 +2,7 @@ import type { Question, ScriptId } from '../scripts';
 
 export type Phase = 'playing' | 'finished';
 
-export type FeedbackKind = 'correct' | 'wrong' | 'skip' | 'limit';
+export type FeedbackKind = 'correct' | 'wrong' | 'skip' | 'limit' | 'timeout';
 
 export interface Feedback {
   kind: FeedbackKind;
@@ -34,6 +34,7 @@ export interface GameState {
   mode: ScriptId;
   phase: Phase;
   level: number;
+  hearts: number;
   score: number;
   cleanStreak: number;
   cleanCount: number;

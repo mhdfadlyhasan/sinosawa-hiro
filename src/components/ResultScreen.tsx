@@ -1,4 +1,5 @@
 import type { CSSProperties } from 'react';
+import { config } from '../config';
 import { getScriptPack } from '../scripts';
 import type { GameState } from '../game/types';
 import { formatDate, formatDuration } from '../lib/format';
@@ -41,7 +42,10 @@ export function ResultScreen({
         </h1>
         <p className="lede">
           {result.correct} of {result.answered} prompts solved in{' '}
-          {formatDuration(result.elapsedMs)}.
+          {formatDuration(result.elapsedMs)}.{' '}
+          {state.hearts === 0
+            ? 'Out of hearts.'
+            : `${state.hearts} of ${config.maxHearts} hearts left.`}
         </p>
       </header>
 
