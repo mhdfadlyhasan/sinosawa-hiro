@@ -48,10 +48,17 @@ function recordMistake(
 export function createRun(
   mode: ScriptId,
   now: number,
+  glyphWeights: Record<string, number> = {},
   random: () => number = Math.random,
 ): GameState {
   const level = config.startingLevel;
-  const current = buildQuestion(getScriptPack(mode), level, '', random);
+  const current = buildQuestion(
+    getScriptPack(mode),
+    level,
+    '',
+    random,
+    glyphWeights,
+  );
 
   return {
     runId: makeRunId(),
@@ -59,6 +66,7 @@ export function createRun(
     phase: 'playing',
     level,
     hearts: config.maxHearts,
+    glyphWeights: { ...glyphWeights },
     score: 0,
     cleanStreak: 0,
     cleanCount: 0,
@@ -149,6 +157,20 @@ function timeoutRun(state: GameState, now: number): GameState {
   return failQuestion(state, now, 'timeout', state.current.answer);
 }
 
+function combinedWeights(state: GameState): Record<string, number> {
+  if (Object.keys(state.mistakes).length === 0) {
+    return state.glyphWeights;
+  }
+
+  const combined = { ...state.glyphWeights };
+
+  for (const [unit, count] of Object.entries(state.mistakes)) {
+    combined[unit] = (combined[unit] ?? 0) + count;
+  }
+
+  return combined;
+}
+
 function nextQuestion(state: GameState, now: number): GameState {
   if (
     config.runTimeLimitMs > 0 &&
@@ -161,6 +183,8 @@ function nextQuestion(state: GameState, now: number): GameState {
     getScriptPack(state.mode),
     state.level,
     state.current.prompt,
+    Math.random,
+    combinedWeights(state),
   );
 
   return {

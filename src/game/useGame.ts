@@ -6,6 +6,7 @@ import {
   tick,
   updateInput,
 } from './engine';
+import { loadGlyphStats } from './stats';
 import type { ScriptId } from '../scripts';
 import type { GameState } from './types';
 
@@ -38,7 +39,8 @@ export function useGame(): GameController {
   }, [state?.phase, state?.runId]);
 
   const start = useCallback((mode: ScriptId) => {
-    setState(createRun(mode, Date.now()));
+    const stats = loadGlyphStats();
+    setState(createRun(mode, Date.now(), stats[mode]));
   }, []);
 
   const reset = useCallback(() => {

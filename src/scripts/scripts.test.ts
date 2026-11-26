@@ -76,6 +76,14 @@ describe('question generation', () => {
     expect(question.answer).toBe('a');
   });
 
+  it('leans toward glyphs with recorded misses when weighted', () => {
+    const question = buildQuestion(hiraganaPack, 1, '', () => 0.9, {
+      ん: 10,
+    });
+
+    expect(question.prompt).toBe('ん');
+  });
+
   it('normalizes spacing and casing', () => {
     expect(normalizeAnswer('  Ga Na ')).toBe('gana');
     expect(normalizeAnswer('patan')).toBe('patan');

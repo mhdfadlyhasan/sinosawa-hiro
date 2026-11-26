@@ -35,6 +35,7 @@ export interface GameState {
   phase: Phase;
   level: number;
   hearts: number;
+  glyphWeights: Record<string, number>;
   score: number;
   cleanStreak: number;
   cleanCount: number;

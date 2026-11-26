@@ -966,6 +966,59 @@ td.date-cell {
   margin-top: 26px;
 }
 
+.weak-glyph-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.weak-glyph-row {
+  display: grid;
+  grid-template-columns: auto minmax(52px, auto) 1fr auto;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+}
+
+.weak-glyph {
+  font-family: var(--font-glyph);
+  font-size: 1.5rem;
+  line-height: 1;
+}
+
+.weak-glyph-romaji {
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+.weak-glyph-bar {
+  display: block;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--surface-strong);
+  overflow: hidden;
+}
+
+.weak-glyph-bar > span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--bad), var(--warn));
+}
+
+.weak-glyph-count {
+  color: var(--dim);
+  font-size: 0.76rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
 @keyframes prompt-in {
   from {
     opacity: 0;
@@ -1037,6 +1090,15 @@ td.date-cell {
 
   .game-topbar {
     gap: 10px;
+  }
+
+  .weak-glyph-row {
+    grid-template-columns: auto 1fr auto;
+    gap: 10px;
+  }
+
+  .weak-glyph-bar {
+    display: none;
   }
 
   .run-clock {

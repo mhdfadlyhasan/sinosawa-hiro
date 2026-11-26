@@ -2,9 +2,32 @@ import type { Question, ScriptPack } from './types';
 import { normalizeAnswer } from './types';
 
 const MAX_ACCEPTED_VARIANTS = 256;
+const MAX_WEIGHT_BONUS = 10;
 
-function pick<T>(items: T[], random: () => number): T {
-  return items[Math.floor(random() * items.length)] ?? items[0];
+function unitWeight(unit: string, weights: Record<string, number>): number {
+  return 1 + Math.min(weights[unit] ?? 0, MAX_WEIGHT_BONUS);
+}
+
+function pickWeightedIndex(
+  items: string[],
+  weights: Record<string, number>,
+  random: () => number,
+): number {
+  const total = items.reduce(
+    (sum, item) => sum + unitWeight(item, weights),
+    0,
+  );
+  let roll = random() * total;
+
+  for (let index = 0; index < items.length; index += 1) {
+    roll -= unitWeight(items[index], weights);
+
+    if (roll < 0) {
+      return index;
+    }
+  }
+
+  return items.length - 1;
 }
 
 export function buildQuestion(
@@ -12,6 +35,7 @@ export function buildQuestion(
   level: number,
   previousPrompt = '',
   random: () => number = Math.random,
+  weights: Record<string, number> = {},
 ): Question {
   const tokenCount = Math.max(1, Math.floor(level));
   const tierCount = Math.min(tokenCount, pack.tiers.length);
@@ -22,9 +46,9 @@ export function buildQuestion(
   for (let attempt = 0; attempt < 30; attempt += 1) {
     const available = [...pool];
     units = Array.from({ length: tokenCount }, () => {
-      const index = Math.floor(random() * available.length);
+      const index = pickWeightedIndex(available, weights, random);
       const [unit] = available.splice(index, 1);
-      return unit ?? pick(pool, random);
+      return unit ?? pool[0];
     });
 
     if (units.join('') !== previousPrompt) {

@@ -3,6 +3,11 @@ import { config } from './config';
 import { getScriptPack } from './scripts';
 import type { ScriptId } from './scripts';
 import { addRecord, loadRecords } from './game/storage';
+import {
+  loadGlyphStats,
+  mergeMistakes,
+  type GlyphStats,
+} from './game/stats';
 import type { RunRecord } from './game/types';
 import { useGame } from './game/useGame';
 import { GameScreen } from './components/GameScreen';
@@ -12,6 +17,9 @@ import { StartScreen } from './components/StartScreen';
 export default function App() {
   const game = useGame();
   const [records, setRecords] = useState<RunRecord[]>(() => loadRecords());
+  const [glyphStats, setGlyphStats] = useState<GlyphStats>(() =>
+    loadGlyphStats(),
+  );
   const savedRunId = useRef<string | null>(null);
 
   const result = game.state?.result;
@@ -26,7 +34,9 @@ export default function App() {
     }
 
     savedRunId.current = result.id;
+    const mistakes = game.state?.mistakes ?? {};
     setRecords(addRecord(result, config.leaderboardSize));
+    setGlyphStats(mergeMistakes(loadGlyphStats(), result.mode, mistakes));
   }, [result]);
 
   function start(mode: ScriptId) {
@@ -57,5 +67,11 @@ export default function App() {
     );
   }
 
-  return <StartScreen records={records} onStart={start} />;
+  return (
+    <StartScreen
+      records={records}
+      glyphStats={glyphStats}
+      onStart={start}
+    />
+  );
 }

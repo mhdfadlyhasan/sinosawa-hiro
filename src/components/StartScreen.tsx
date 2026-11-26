@@ -3,16 +3,23 @@ import { config } from '../config';
 import { SCRIPT_LIST } from '../scripts';
 import type { ScriptId } from '../scripts';
 import { recordsForMode } from '../game/storage';
+import type { GlyphStats } from '../game/stats';
 import type { RunRecord } from '../game/types';
 import { formatDuration } from '../lib/format';
+import { GlyphStatsPanel } from './GlyphStatsPanel';
 import { Leaderboard } from './Leaderboard';
 
 interface StartScreenProps {
   records: RunRecord[];
+  glyphStats: GlyphStats;
   onStart: (mode: ScriptId) => void;
 }
 
-export function StartScreen({ records, onStart }: StartScreenProps) {
+export function StartScreen({
+  records,
+  glyphStats,
+  onStart,
+}: StartScreenProps) {
   return (
     <main className="page">
       <header className="hero">
@@ -83,6 +90,8 @@ export function StartScreen({ records, onStart }: StartScreenProps) {
           );
         })}
       </section>
+
+      <GlyphStatsPanel stats={glyphStats} />
 
       <Leaderboard records={records} />
 
