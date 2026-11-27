@@ -1,12 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { config } from '../config';
-import {
-  createRun,
-  endRun,
-  submitAnswer,
-  tick,
-  updateInput,
-} from './engine';
+import { createRun, endRun, submitAnswer, tick, updateInput } from './engine';
 
 const NOW = 1_700_000_000_000;
 
@@ -130,9 +124,7 @@ describe('game engine', () => {
       }
     }
 
-    expect(state.score).toBe(
-      config.cleanPoints * config.cleanStreakForLevelUp,
-    );
+    expect(state.score).toBe(config.cleanPoints * config.cleanStreakForLevelUp);
     expect(state.level).toBe(config.startingLevel + 1);
     expect(state.cleanStreak).toBe(0);
 
@@ -182,7 +174,10 @@ describe('game engine', () => {
     expect(state.answeredCount).toBe(1);
     expect(state.mistakes[units[0]]).toBe(1);
 
-    state = tick(state, NOW + config.questionTimeLimitMs + config.revealDelayMs);
+    state = tick(
+      state,
+      NOW + config.questionTimeLimitMs + config.revealDelayMs,
+    );
     expect(state.questionNumber).toBe(2);
     expect(state.locked).toBe(false);
     expect(state.hearts).toBe(config.maxHearts - 1);

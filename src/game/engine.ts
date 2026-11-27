@@ -1,11 +1,12 @@
 import { config } from '../config';
-import {
-  buildQuestion,
-  getScriptPack,
-  normalizeAnswer,
-} from '../scripts';
+import { buildQuestion, getScriptPack, normalizeAnswer } from '../scripts';
 import type { ScriptId } from '../scripts';
-import type { FeedbackKind, GameState, MissedQuestion, RunRecord } from './types';
+import type {
+  FeedbackKind,
+  GameState,
+  MissedQuestion,
+  RunRecord,
+} from './types';
 
 function makeRunId(): string {
   if (typeof globalThis.crypto?.randomUUID === 'function') {
@@ -289,9 +290,7 @@ export function submitAnswer(state: GameState, now: number): GameState {
   }
 
   const wasFirstAttempt = state.firstAttempt;
-  const points = wasFirstAttempt
-    ? config.cleanPoints
-    : config.correctedPoints;
+  const points = wasFirstAttempt ? config.cleanPoints : config.correctedPoints;
   let cleanStreak = state.cleanStreak + 1;
   let level = state.level;
   let levelUpAt = state.levelUpAt;

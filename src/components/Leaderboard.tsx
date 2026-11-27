@@ -22,7 +22,9 @@ export function Leaderboard({ records }: LeaderboardProps) {
           <p className="eyebrow">Local records</p>
           <h2>Leaderboard</h2>
         </div>
-        <p className="panel-note">Top runs per script, stored in this browser.</p>
+        <p className="panel-note">
+          Top runs per script, stored in this browser.
+        </p>
       </div>
 
       <div className="tabs" role="tablist" aria-label="Leaderboard script">
@@ -37,7 +39,10 @@ export function Leaderboard({ records }: LeaderboardProps) {
             onClick={() => setSelectedMode(pack.id)}
           >
             <span>{pack.label}</span>
-            <span className="tab-native" lang={pack.id === 'hangul' ? 'ko' : 'ja'}>
+            <span
+              className="tab-native"
+              lang={pack.id === 'hangul' ? 'ko' : 'ja'}
+            >
               {pack.nativeLabel}
             </span>
           </button>

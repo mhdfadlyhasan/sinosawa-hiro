@@ -50,7 +50,8 @@ export function StartScreen({
             <strong>+{config.correctedPoints}</strong> corrected
           </span>
           <span>
-            Level up every <strong>{config.cleanStreakForLevelUp}</strong> correct
+            Level up every <strong>{config.cleanStreakForLevelUp}</strong>{' '}
+            correct
           </span>
         </div>
       </header>
@@ -67,7 +68,10 @@ export function StartScreen({
               style={{ '--accent': pack.accent } as CSSProperties}
               onClick={() => onStart(pack.id)}
             >
-              <span className="mode-glyph" lang={pack.id === 'hangul' ? 'ko' : 'ja'}>
+              <span
+                className="mode-glyph"
+                lang={pack.id === 'hangul' ? 'ko' : 'ja'}
+              >
                 {pack.sample}
               </span>
               <span className="mode-content">

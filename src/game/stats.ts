@@ -137,10 +137,7 @@ export function mergeRunStats(
   return persist({ ...stats, [mode]: modeStats });
 }
 
-export function resetGlyphStats(
-  stats: GlyphStats,
-  mode: ScriptId,
-): GlyphStats {
+export function resetGlyphStats(stats: GlyphStats, mode: ScriptId): GlyphStats {
   return persist({ ...stats, [mode]: {} });
 }
 

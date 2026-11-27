@@ -189,9 +189,38 @@ const FINAL_ALTS: string[][] = [
   ['h'],
 ];
 
-const BASIC_INITIALS = ['ㄱ', 'ㄴ', 'ㄷ', 'ㄹ', 'ㅁ', 'ㅂ', 'ㅅ', 'ㅇ', 'ㅈ', 'ㅊ', 'ㅋ', 'ㅌ', 'ㅍ', 'ㅎ'];
+const BASIC_INITIALS = [
+  'ㄱ',
+  'ㄴ',
+  'ㄷ',
+  'ㄹ',
+  'ㅁ',
+  'ㅂ',
+  'ㅅ',
+  'ㅇ',
+  'ㅈ',
+  'ㅊ',
+  'ㅋ',
+  'ㅌ',
+  'ㅍ',
+  'ㅎ',
+];
 const BASIC_MEDIALS = ['ㅏ', 'ㅓ', 'ㅗ', 'ㅜ', 'ㅡ', 'ㅣ'];
-const OTHER_MEDIALS = ['ㅑ', 'ㅕ', 'ㅛ', 'ㅠ', 'ㅐ', 'ㅔ', 'ㅘ', 'ㅙ', 'ㅚ', 'ㅝ', 'ㅞ', 'ㅟ', 'ㅢ'];
+const OTHER_MEDIALS = [
+  'ㅑ',
+  'ㅕ',
+  'ㅛ',
+  'ㅠ',
+  'ㅐ',
+  'ㅔ',
+  'ㅘ',
+  'ㅙ',
+  'ㅚ',
+  'ㅝ',
+  'ㅞ',
+  'ㅟ',
+  'ㅢ',
+];
 const SIMPLE_FINALS = ['ㄱ', 'ㄴ', 'ㄷ', 'ㄹ', 'ㅁ', 'ㅂ', 'ㅅ', 'ㅇ'];
 
 function compose(initial: string, medial: string, final = ''): string {

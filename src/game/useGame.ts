@@ -1,11 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import {
-  createRun,
-  endRun,
-  submitAnswer,
-  tick,
-  updateInput,
-} from './engine';
+import { createRun, endRun, submitAnswer, tick, updateInput } from './engine';
 import { glyphWeights, loadGlyphStats } from './stats';
 import type { ScriptId } from '../scripts';
 import type { GameState } from './types';

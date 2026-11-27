@@ -61,12 +61,14 @@ describe('glyph stats', () => {
   it('ranks weakest and strongest glyphs', () => {
     const stats = sampleStats();
 
-    expect(
-      glyphRows(stats, 'hangul', 'weak').map((row) => row.unit),
-    ).toEqual(['가', '다', '나']);
-    expect(
-      glyphRows(stats, 'hangul', 'strong').map((row) => row.unit),
-    ).toEqual(['나', '다', '가']);
+    expect(glyphRows(stats, 'hangul', 'weak').map((row) => row.unit)).toEqual([
+      '가',
+      '다',
+      '나',
+    ]);
+    expect(glyphRows(stats, 'hangul', 'strong').map((row) => row.unit)).toEqual(
+      ['나', '다', '가'],
+    );
     expect(glyphRows(stats, 'katakana')).toEqual([]);
   });
 

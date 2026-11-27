@@ -1,12 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { buildQuestion } from './build';
 import { decomposeHangul, hangulPack, romanizeHangul } from './hangul';
-import {
-  hiraganaPack,
-  katakanaPack,
-  romanizeKana,
-  toKatakana,
-} from './kana';
+import { hiraganaPack, katakanaPack, romanizeKana, toKatakana } from './kana';
 import { normalizeAnswer } from './types';
 
 describe('hangul romanization', () => {

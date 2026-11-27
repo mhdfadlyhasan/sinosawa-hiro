@@ -24,6 +24,8 @@ export default function App() {
   const savedRunId = useRef<string | null>(null);
 
   const result = game.state?.result;
+  const runSeen = game.state?.seen;
+  const runMistakes = game.state?.mistakes;
 
   useEffect(() => {
     if (!result || result.answered === 0) {
@@ -35,13 +37,16 @@ export default function App() {
     }
 
     savedRunId.current = result.id;
-    const seen = game.state?.seen ?? {};
-    const mistakes = game.state?.mistakes ?? {};
     setRecords(addRecord(result, config.leaderboardSize));
     setGlyphStats(
-      mergeRunStats(loadGlyphStats(), result.mode, seen, mistakes),
+      mergeRunStats(
+        loadGlyphStats(),
+        result.mode,
+        runSeen ?? {},
+        runMistakes ?? {},
+      ),
     );
-  }, [result]);
+  }, [result, runSeen, runMistakes]);
 
   function start(mode: ScriptId) {
     game.start(mode);

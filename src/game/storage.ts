@@ -76,12 +76,14 @@ export function addRecord(record: RunRecord, limit: number): RunRecord[] {
     record,
   ];
   const modes = new Set(allRecords.map((entry) => entry.mode));
-  const trimmed = [...modes].flatMap((mode) =>
-    sortRecords(allRecords.filter((entry) => entry.mode === mode)).slice(
-      0,
-      limit,
-    ),
-  ).sort((a, b) => a.endedAt.localeCompare(b.endedAt));
+  const trimmed = [...modes]
+    .flatMap((mode) =>
+      sortRecords(allRecords.filter((entry) => entry.mode === mode)).slice(
+        0,
+        limit,
+      ),
+    )
+    .sort((a, b) => a.endedAt.localeCompare(b.endedAt));
 
   if (typeof window !== 'undefined') {
     try {

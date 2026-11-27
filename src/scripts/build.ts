@@ -13,10 +13,7 @@ function pickWeightedIndex(
   weights: Record<string, number>,
   random: () => number,
 ): number {
-  const total = items.reduce(
-    (sum, item) => sum + unitWeight(item, weights),
-    0,
-  );
+  const total = items.reduce((sum, item) => sum + unitWeight(item, weights), 0);
   let roll = random() * total;
 
   for (let index = 0; index < items.length; index += 1) {

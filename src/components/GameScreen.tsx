@@ -34,10 +34,7 @@ export function GameScreen({
   const frozenAt = timerPaused ? feedback.at : state.now;
   const questionElapsed = Math.max(
     0,
-    Math.min(
-      config.questionTimeLimitMs,
-      frozenAt - state.questionStartedAt,
-    ),
+    Math.min(config.questionTimeLimitMs, frozenAt - state.questionStartedAt),
   );
   const remainingMs = config.questionTimeLimitMs - questionElapsed;
   const runElapsed = state.now - state.startedAt;
@@ -82,7 +79,10 @@ export function GameScreen({
         >
           <span className="mode-dot" />
           {pack.label}
-          <span className="mode-chip-native" lang={pack.id === 'hangul' ? 'ko' : 'ja'}>
+          <span
+            className="mode-chip-native"
+            lang={pack.id === 'hangul' ? 'ko' : 'ja'}
+          >
             {pack.nativeLabel}
           </span>
         </div>
@@ -177,10 +177,7 @@ export function GameScreen({
           </button>
         </form>
 
-        <div
-          className={`feedback-line ${feedbackTone}`}
-          aria-live="assertive"
-        >
+        <div className={`feedback-line ${feedbackTone}`} aria-live="assertive">
           {feedbackMessage || '\u00a0'}
         </div>
 
@@ -197,9 +194,7 @@ export function GameScreen({
                   width: atMaxLevel
                     ? '100%'
                     : `${
-                        (state.cleanStreak /
-                          config.cleanStreakForLevelUp) *
-                        100
+                        (state.cleanStreak / config.cleanStreakForLevelUp) * 100
                       }%`,
                 }}
               />

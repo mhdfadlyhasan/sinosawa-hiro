@@ -19,8 +19,12 @@ const maxSyllables = Math.floor(
 
 export const config = Object.freeze({
   questionTimeLimitMs:
-    numberFromEnv(import.meta.env.VITE_QUESTION_TIME_LIMIT_SECONDS, 15, 1, 120) *
-    1000,
+    numberFromEnv(
+      import.meta.env.VITE_QUESTION_TIME_LIMIT_SECONDS,
+      15,
+      1,
+      120,
+    ) * 1000,
   cleanPoints: Math.floor(
     numberFromEnv(import.meta.env.VITE_CLEAN_ANSWER_POINTS, 5, 0, 100),
   ),

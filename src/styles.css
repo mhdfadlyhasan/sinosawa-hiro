@@ -18,12 +18,14 @@
   --radius: 24px;
   --radius-sm: 14px;
   --shadow: 0 24px 80px rgba(0, 0, 0, 0.35);
-  --font-sans: 'Avenir Next', 'Segoe UI', Inter, system-ui, -apple-system,
+  --font-sans:
+    'Avenir Next', 'Segoe UI', Inter, system-ui, -apple-system,
     BlinkMacSystemFont, sans-serif;
-  --font-glyph: 'Hiragino Sans', 'Apple SD Gothic Neo', 'Noto Sans CJK JP',
-    'Noto Sans KR', 'Yu Gothic', sans-serif;
-  --font-hangul: 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic',
-    sans-serif;
+  --font-glyph:
+    'Hiragino Sans', 'Apple SD Gothic Neo', 'Noto Sans CJK JP', 'Noto Sans KR',
+    'Yu Gothic', sans-serif;
+  --font-hangul:
+    'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
 }
 
 :lang(ko) {
@@ -45,9 +47,21 @@ body {
   font-family: var(--font-sans);
   color: var(--text);
   background:
-    radial-gradient(circle at 12% -10%, rgba(124, 156, 255, 0.18), transparent 36%),
-    radial-gradient(circle at 88% 0%, rgba(242, 143, 189, 0.1), transparent 30%),
-    radial-gradient(circle at 50% 110%, rgba(104, 226, 168, 0.07), transparent 34%),
+    radial-gradient(
+      circle at 12% -10%,
+      rgba(124, 156, 255, 0.18),
+      transparent 36%
+    ),
+    radial-gradient(
+      circle at 88% 0%,
+      rgba(242, 143, 189, 0.1),
+      transparent 30%
+    ),
+    radial-gradient(
+      circle at 50% 110%,
+      rgba(104, 226, 168, 0.07),
+      transparent 34%
+    ),
     var(--bg);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
@@ -166,7 +180,11 @@ p {
   border: 1px solid var(--border);
   border-radius: var(--radius);
   background:
-    linear-gradient(160deg, color-mix(in srgb, var(--accent) 12%, transparent), transparent 48%),
+    linear-gradient(
+      160deg,
+      color-mix(in srgb, var(--accent) 12%, transparent),
+      transparent 48%
+    ),
     var(--panel);
   color: var(--text);
   text-align: left;
@@ -558,7 +576,9 @@ td.date-cell {
 }
 
 .heart {
-  transition: color 160ms ease, transform 160ms ease;
+  transition:
+    color 160ms ease,
+    transform 160ms ease;
 }
 
 .heart.is-full {
@@ -596,7 +616,11 @@ td.date-cell {
   border: 1px solid var(--border);
   border-radius: clamp(22px, 3vw, 30px);
   background:
-    radial-gradient(circle at 50% 8%, rgba(124, 156, 255, 0.11), transparent 44%),
+    radial-gradient(
+      circle at 50% 8%,
+      rgba(124, 156, 255, 0.11),
+      transparent 44%
+    ),
     linear-gradient(160deg, rgba(255, 255, 255, 0.035), transparent 52%),
     var(--panel);
   box-shadow: var(--shadow);
@@ -952,7 +976,11 @@ td.date-cell {
 .mistake-card.is-top {
   border-color: color-mix(in srgb, var(--accent) 44%, transparent);
   background:
-    linear-gradient(150deg, color-mix(in srgb, var(--accent) 14%, transparent), transparent 70%),
+    linear-gradient(
+      150deg,
+      color-mix(in srgb, var(--accent) 14%, transparent),
+      transparent 70%
+    ),
     var(--surface);
 }
 
@@ -1213,4 +1241,37 @@ td.date-cell {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+/* Error boundary */
+
+.error-page {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+}
+
+.error-panel {
+  max-width: 560px;
+  margin-top: 0;
+}
+
+.error-panel h1 {
+  margin-top: 8px;
+  font-size: clamp(1.6rem, 4vw, 2.4rem);
+  letter-spacing: -0.02em;
+}
+
+.error-detail {
+  margin: 18px 0 22px;
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--bad);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.8rem;
+  white-space: pre-wrap;
+  word-break: break-word;
 }
