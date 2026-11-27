@@ -60,9 +60,6 @@ export function GameScreen({
   } else if (feedback?.kind === 'wrong') {
     feedbackMessage = 'Not quite — try again.';
     feedbackTone = 'is-bad';
-  } else if (feedback?.kind === 'skip') {
-    feedbackMessage = 'Skipped.';
-    feedbackTone = 'is-warn';
   } else if (feedback?.kind === 'timeout') {
     feedbackMessage = "Time's up — moving on.";
     feedbackTone = 'is-warn';
@@ -130,9 +127,7 @@ export function GameScreen({
           {state.current.prompt}
         </div>
 
-        {(feedback?.kind === 'skip' ||
-          feedback?.kind === 'limit' ||
-          feedback?.kind === 'timeout') && (
+        {(feedback?.kind === 'limit' || feedback?.kind === 'timeout') && (
           <div className="answer-reveal" role="status" aria-live="polite">
             <span className="answer-reveal-label">Answer</span>
             <span className="answer-reveal-value">{feedback.answer}</span>

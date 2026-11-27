@@ -3,7 +3,6 @@ import { config } from '../config';
 import {
   createRun,
   endRun,
-  skipQuestion,
   submitAnswer,
   tick,
   updateInput,
@@ -43,6 +42,7 @@ describe('game engine', () => {
     expect(state.cleanCount).toBe(0);
     expect(state.missed).toHaveLength(1);
     expect(state.mistakes[units[0]]).toBe(1);
+    expect(state.seen[units[0]]).toBe(1);
   });
 
   it('keeps the clean streak after a wrong answer is later corrected', () => {
@@ -105,14 +105,14 @@ describe('game engine', () => {
     expect(state.mistakes[units[0]]).toBe(1);
 
     const limitAt = NOW + 100 * config.maxWrongAttempts;
-    state = tick(state, limitAt + config.skipRevealMs - 1);
+    state = tick(state, limitAt + config.revealDelayMs - 1);
     expect(state.questionNumber).toBe(1);
 
-    state = tick(state, limitAt + config.skipRevealMs);
+    state = tick(state, limitAt + config.revealDelayMs);
     expect(state.questionNumber).toBe(2);
     expect(state.locked).toBe(false);
     expect(state.wrongAttempts).toBe(0);
-    expect(state.questionStartedAt).toBe(limitAt + config.skipRevealMs);
+    expect(state.questionStartedAt).toBe(limitAt + config.revealDelayMs);
   });
 
   it('levels up after a clean streak and uses longer prompts next', () => {
@@ -182,7 +182,7 @@ describe('game engine', () => {
     expect(state.answeredCount).toBe(1);
     expect(state.mistakes[units[0]]).toBe(1);
 
-    state = tick(state, NOW + config.questionTimeLimitMs + config.skipRevealMs);
+    state = tick(state, NOW + config.questionTimeLimitMs + config.revealDelayMs);
     expect(state.questionNumber).toBe(2);
     expect(state.locked).toBe(false);
     expect(state.hearts).toBe(config.maxHearts - 1);
@@ -210,7 +210,7 @@ describe('game engine', () => {
 
       if (heart < config.maxHearts - 1) {
         expect(state.phase).toBe('playing');
-        clock += config.skipRevealMs;
+        clock += config.revealDelayMs;
         state = tick(state, clock);
       }
     }
@@ -219,30 +219,6 @@ describe('game engine', () => {
     expect(state.hearts).toBe(0);
     expect(state.result).not.toBeNull();
     expect(state.result?.answered).toBe(config.maxHearts);
-  });
-
-  it('blocks skipping until the unlock time', () => {
-    let state = createRun('hangul', NOW);
-
-    state = skipQuestion(state, NOW + 1000);
-    expect(state.locked).toBe(false);
-    expect(state.answeredCount).toBe(0);
-
-    const skippedAt = NOW + config.skipUnlockMs;
-    state = skipQuestion(state, skippedAt);
-    expect(state.locked).toBe(true);
-    expect(state.feedback?.kind).toBe('skip');
-    expect(state.feedback?.answer).toBe(state.current.answer);
-    expect(state.hearts).toBe(config.maxHearts - 1);
-    expect(state.answeredCount).toBe(1);
-
-    state = tick(state, skippedAt + config.skipRevealMs - 1);
-    expect(state.locked).toBe(true);
-    expect(state.questionNumber).toBe(1);
-
-    state = tick(state, skippedAt + config.skipRevealMs);
-    expect(state.locked).toBe(false);
-    expect(state.questionNumber).toBe(2);
   });
 
   it('finishes with a record containing score, time, and date', () => {

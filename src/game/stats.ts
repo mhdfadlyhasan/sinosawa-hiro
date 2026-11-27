@@ -1,13 +1,24 @@
 import { SCRIPT_LIST } from '../scripts';
 import type { ScriptId } from '../scripts';
 
-const STORAGE_KEY = 'sinosawa-hiro:glyph-stats:v1';
+const STORAGE_KEY = 'sinosawa-hiro:glyph-stats:v2';
+const LEGACY_STORAGE_KEY = 'sinosawa-hiro:glyph-stats:v1';
 
-export type GlyphStats = Record<ScriptId, Record<string, number>>;
-
-export interface WeakGlyph {
-  unit: string;
+export interface GlyphStat {
+  seen: number;
   misses: number;
+}
+
+export type ModeStats = Record<string, GlyphStat>;
+export type GlyphStats = Record<ScriptId, ModeStats>;
+
+export type GlyphOrder = 'weak' | 'strong';
+
+export interface GlyphRow {
+  unit: string;
+  seen: number;
+  misses: number;
+  accuracy: number;
 }
 
 export function emptyGlyphStats(): GlyphStats {
@@ -18,12 +29,43 @@ function isCount(value: unknown): value is number {
   return typeof value === 'number' && Number.isFinite(value) && value >= 0;
 }
 
-function isCountMap(value: unknown): value is Record<string, number> {
-  if (!value || typeof value !== 'object') {
-    return false;
+function normalizeStat(value: unknown): GlyphStat | null {
+  if (isCount(value)) {
+    return { seen: value, misses: value };
   }
 
-  return Object.values(value as Record<string, unknown>).every(isCount);
+  if (!value || typeof value !== 'object') {
+    return null;
+  }
+
+  const record = value as Record<string, unknown>;
+
+  if (!isCount(record.seen) || !isCount(record.misses)) {
+    return null;
+  }
+
+  return {
+    seen: Math.max(record.seen, record.misses),
+    misses: record.misses,
+  };
+}
+
+function normalizeModeStats(value: unknown): ModeStats {
+  const stats: ModeStats = {};
+
+  if (!value || typeof value !== 'object') {
+    return stats;
+  }
+
+  for (const [unit, stat] of Object.entries(value as Record<string, unknown>)) {
+    const normalized = normalizeStat(stat);
+
+    if (normalized) {
+      stats[unit] = normalized;
+    }
+  }
+
+  return stats;
 }
 
 export function loadGlyphStats(): GlyphStats {
@@ -34,7 +76,9 @@ export function loadGlyphStats(): GlyphStats {
   }
 
   try {
-    const raw = window.localStorage.getItem(STORAGE_KEY);
+    const raw =
+      window.localStorage.getItem(STORAGE_KEY) ??
+      window.localStorage.getItem(LEGACY_STORAGE_KEY);
 
     if (!raw) {
       return stats;
@@ -49,11 +93,7 @@ export function loadGlyphStats(): GlyphStats {
     const source = parsed as Record<string, unknown>;
 
     for (const pack of SCRIPT_LIST) {
-      const modeStats = source[pack.id];
-
-      if (isCountMap(modeStats)) {
-        stats[pack.id] = { ...modeStats };
-      }
+      stats[pack.id] = normalizeModeStats(source[pack.id]);
     }
   } catch {
     return emptyGlyphStats();
@@ -62,46 +102,109 @@ export function loadGlyphStats(): GlyphStats {
   return stats;
 }
 
-export function mergeMistakes(
-  stats: GlyphStats,
-  mode: ScriptId,
-  mistakes: Record<string, number>,
-): GlyphStats {
-  const modeStats = { ...stats[mode] };
-
-  for (const [unit, count] of Object.entries(mistakes)) {
-    if (count <= 0) {
-      continue;
-    }
-
-    modeStats[unit] = (modeStats[unit] ?? 0) + count;
-  }
-
-  const next: GlyphStats = { ...stats, [mode]: modeStats };
-
+function persist(stats: GlyphStats): GlyphStats {
   if (typeof window !== 'undefined') {
     try {
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(stats));
     } catch {
-      return next;
+      return stats;
     }
   }
 
-  return next;
+  return stats;
 }
 
-export function weakGlyphs(
+export function mergeRunStats(
   stats: GlyphStats,
   mode: ScriptId,
+  seen: Record<string, number>,
+  misses: Record<string, number>,
+): GlyphStats {
+  const modeStats: ModeStats = { ...stats[mode] };
+  const units = new Set([...Object.keys(seen), ...Object.keys(misses)]);
+
+  for (const unit of units) {
+    const previous = modeStats[unit] ?? { seen: 0, misses: 0 };
+    const nextMisses = previous.misses + (misses[unit] ?? 0);
+    const nextSeen = previous.seen + (seen[unit] ?? 0);
+
+    modeStats[unit] = {
+      seen: Math.max(nextSeen, nextMisses),
+      misses: nextMisses,
+    };
+  }
+
+  return persist({ ...stats, [mode]: modeStats });
+}
+
+export function resetGlyphStats(
+  stats: GlyphStats,
+  mode: ScriptId,
+): GlyphStats {
+  return persist({ ...stats, [mode]: {} });
+}
+
+export function glyphWeights(
+  stats: GlyphStats,
+  mode: ScriptId,
+): Record<string, number> {
+  const weights: Record<string, number> = {};
+
+  for (const [unit, stat] of Object.entries(stats[mode])) {
+    weights[unit] = stat.misses;
+  }
+
+  return weights;
+}
+
+function accuracyOf(stat: GlyphStat): number {
+  if (stat.seen <= 0) {
+    return 0;
+  }
+
+  return Math.max(0, Math.min(1, (stat.seen - stat.misses) / stat.seen));
+}
+
+export function glyphRows(
+  stats: GlyphStats,
+  mode: ScriptId,
+  order: GlyphOrder = 'weak',
   limit = 8,
-): WeakGlyph[] {
-  return Object.entries(stats[mode])
-    .filter(([, misses]) => misses > 0)
-    .map(([unit, misses]) => ({ unit, misses }))
-    .sort((a, b) => b.misses - a.misses || a.unit.localeCompare(b.unit))
-    .slice(0, limit);
+): GlyphRow[] {
+  const rows = Object.entries(stats[mode])
+    .filter(([, stat]) => stat.seen > 0)
+    .map(([unit, stat]) => ({
+      unit,
+      seen: stat.seen,
+      misses: stat.misses,
+      accuracy: accuracyOf(stat),
+    }));
+
+  rows.sort((a, b) => {
+    if (order === 'strong') {
+      return (
+        b.accuracy - a.accuracy ||
+        a.misses - b.misses ||
+        b.seen - a.seen ||
+        a.unit.localeCompare(b.unit)
+      );
+    }
+
+    return (
+      b.misses - a.misses ||
+      a.accuracy - b.accuracy ||
+      b.seen - a.seen ||
+      a.unit.localeCompare(b.unit)
+    );
+  });
+
+  return rows.slice(0, limit);
+}
+
+export function totalSeen(stats: GlyphStats, mode: ScriptId): number {
+  return Object.values(stats[mode]).reduce((sum, stat) => sum + stat.seen, 0);
 }
 
 export function totalMisses(stats: GlyphStats, mode: ScriptId): number {
-  return Object.values(stats[mode]).reduce((sum, misses) => sum + misses, 0);
+  return Object.values(stats[mode]).reduce((sum, stat) => sum + stat.misses, 0);
 }

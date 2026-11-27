@@ -21,8 +21,6 @@ export const config = Object.freeze({
   questionTimeLimitMs:
     numberFromEnv(import.meta.env.VITE_QUESTION_TIME_LIMIT_SECONDS, 15, 1, 120) *
     1000,
-  skipUnlockMs:
-    numberFromEnv(import.meta.env.VITE_SKIP_UNLOCK_SECONDS, 5, 0, 120) * 1000,
   cleanPoints: Math.floor(
     numberFromEnv(import.meta.env.VITE_CLEAN_ANSWER_POINTS, 5, 0, 100),
   ),
@@ -51,7 +49,7 @@ export const config = Object.freeze({
   feedbackDelayMs: Math.floor(
     numberFromEnv(import.meta.env.VITE_FEEDBACK_DELAY_MS, 450, 0, 5000),
   ),
-  skipRevealMs: Math.floor(
-    numberFromEnv(import.meta.env.VITE_SKIP_REVEAL_MS, 1500, 0, 10000),
+  revealDelayMs: Math.floor(
+    numberFromEnv(import.meta.env.VITE_REVEAL_DELAY_MS, 1500, 0, 10000),
   ),
 });

@@ -12,12 +12,14 @@ import { Leaderboard } from './Leaderboard';
 interface StartScreenProps {
   records: RunRecord[];
   glyphStats: GlyphStats;
+  onResetStats: (mode: ScriptId) => void;
   onStart: (mode: ScriptId) => void;
 }
 
 export function StartScreen({
   records,
   glyphStats,
+  onResetStats,
   onStart,
 }: StartScreenProps) {
   return (
@@ -91,7 +93,7 @@ export function StartScreen({
         })}
       </section>
 
-      <GlyphStatsPanel stats={glyphStats} />
+      <GlyphStatsPanel stats={glyphStats} onReset={onResetStats} />
 
       <Leaderboard records={records} />
 

@@ -2,19 +2,38 @@ import { useState } from 'react';
 import type { CSSProperties } from 'react';
 import { SCRIPT_LIST } from '../scripts';
 import type { ScriptId } from '../scripts';
-import { totalMisses, weakGlyphs } from '../game/stats';
-import type { GlyphStats } from '../game/stats';
+import { glyphRows, totalMisses, totalSeen } from '../game/stats';
+import type { GlyphOrder, GlyphStats } from '../game/stats';
 
 interface GlyphStatsPanelProps {
   stats: GlyphStats;
+  onReset: (mode: ScriptId) => void;
 }
 
-export function GlyphStatsPanel({ stats }: GlyphStatsPanelProps) {
+export function GlyphStatsPanel({ stats, onReset }: GlyphStatsPanelProps) {
   const [selectedMode, setSelectedMode] = useState<ScriptId>('hangul');
+  const [order, setOrder] = useState<GlyphOrder>('weak');
   const selectedPack = SCRIPT_LIST.find((pack) => pack.id === selectedMode);
-  const rows = weakGlyphs(stats, selectedMode);
-  const maxMisses = rows[0]?.misses ?? 1;
+  const rows = glyphRows(stats, selectedMode, order);
+  const seen = totalSeen(stats, selectedMode);
   const misses = totalMisses(stats, selectedMode);
+  const accuracy = seen > 0 ? Math.round(((seen - misses) / seen) * 100) : 0;
+  const maxMisses = Math.max(1, ...rows.map((row) => row.misses));
+
+  function handleReset() {
+    if (seen === 0) {
+      return;
+    }
+
+    if (
+      typeof window !== 'undefined' &&
+      !window.confirm(`Reset ${selectedPack?.label ?? ''} glyph stats?`)
+    ) {
+      return;
+    }
+
+    onReset(selectedMode);
+  }
 
   return (
     <section className="panel glyph-stats">
@@ -24,32 +43,63 @@ export function GlyphStatsPanel({ stats }: GlyphStatsPanelProps) {
           <h2>Glyph stats</h2>
         </div>
         <p className="panel-note">
-          {misses > 0
-            ? `${misses} miss${misses === 1 ? '' : 'es'} tracked. Prompts lean toward these glyphs.`
+          {seen > 0
+            ? `${seen} prompt${seen === 1 ? '' : 's'} seen · ${accuracy}% clean.`
             : 'Prompts lean toward the glyphs you miss most.'}
         </p>
       </div>
 
-      <div className="tabs" role="tablist" aria-label="Glyph stats script">
-        {SCRIPT_LIST.map((pack) => (
-          <button
-            key={pack.id}
-            type="button"
-            role="tab"
-            aria-selected={pack.id === selectedMode}
-            className={`tab ${pack.id === selectedMode ? 'is-active' : ''}`}
-            style={{ '--accent': pack.accent } as CSSProperties}
-            onClick={() => setSelectedMode(pack.id)}
-          >
-            <span>{pack.label}</span>
-            <span
-              className="tab-native"
-              lang={pack.id === 'hangul' ? 'ko' : 'ja'}
+      <div className="tabs-row">
+        <div className="tabs" role="tablist" aria-label="Glyph stats script">
+          {SCRIPT_LIST.map((pack) => (
+            <button
+              key={pack.id}
+              type="button"
+              role="tab"
+              aria-selected={pack.id === selectedMode}
+              className={`tab ${pack.id === selectedMode ? 'is-active' : ''}`}
+              style={{ '--accent': pack.accent } as CSSProperties}
+              onClick={() => setSelectedMode(pack.id)}
             >
-              {pack.nativeLabel}
-            </span>
+              <span>{pack.label}</span>
+              <span
+                className="tab-native"
+                lang={pack.id === 'hangul' ? 'ko' : 'ja'}
+              >
+                {pack.nativeLabel}
+              </span>
+            </button>
+          ))}
+        </div>
+
+        <div className="stats-controls">
+          <div className="order-toggle" role="group" aria-label="Sort glyphs">
+            <button
+              type="button"
+              className={order === 'weak' ? 'is-active' : ''}
+              aria-pressed={order === 'weak'}
+              onClick={() => setOrder('weak')}
+            >
+              Weakest
+            </button>
+            <button
+              type="button"
+              className={order === 'strong' ? 'is-active' : ''}
+              aria-pressed={order === 'strong'}
+              onClick={() => setOrder('strong')}
+            >
+              Strongest
+            </button>
+          </div>
+          <button
+            type="button"
+            className="stats-reset"
+            onClick={handleReset}
+            disabled={seen === 0}
+          >
+            Reset
           </button>
-        ))}
+        </div>
       </div>
 
       {rows.length === 0 ? (
@@ -60,7 +110,7 @@ export function GlyphStatsPanel({ stats }: GlyphStatsPanelProps) {
           >
             {selectedPack?.sample}
           </span>
-          <p>No {selectedPack?.label} misses yet. Keep it clean.</p>
+          <p>No {selectedPack?.label} stats yet. Play a run to build them.</p>
         </div>
       ) : (
         <ul className="weak-glyph-list">
@@ -76,10 +126,19 @@ export function GlyphStatsPanel({ stats }: GlyphStatsPanelProps) {
                 {selectedPack?.variants(row.unit)[0] ?? row.unit}
               </span>
               <span className="weak-glyph-bar" aria-hidden="true">
-                <span style={{ width: `${(row.misses / maxMisses) * 100}%` }} />
+                <span
+                  style={{
+                    width: `${
+                      order === 'weak'
+                        ? (row.misses / maxMisses) * 100
+                        : row.accuracy * 100
+                    }%`,
+                  }}
+                />
               </span>
               <span className="weak-glyph-count">
-                {row.misses} miss{row.misses === 1 ? '' : 'es'}
+                {row.misses} miss{row.misses === 1 ? '' : 'es'} ·{' '}
+                {Math.round(row.accuracy * 100)}%
               </span>
             </li>
           ))}

@@ -5,7 +5,8 @@ import type { ScriptId } from './scripts';
 import { addRecord, loadRecords } from './game/storage';
 import {
   loadGlyphStats,
-  mergeMistakes,
+  mergeRunStats,
+  resetGlyphStats,
   type GlyphStats,
 } from './game/stats';
 import type { RunRecord } from './game/types';
@@ -34,13 +35,20 @@ export default function App() {
     }
 
     savedRunId.current = result.id;
+    const seen = game.state?.seen ?? {};
     const mistakes = game.state?.mistakes ?? {};
     setRecords(addRecord(result, config.leaderboardSize));
-    setGlyphStats(mergeMistakes(loadGlyphStats(), result.mode, mistakes));
+    setGlyphStats(
+      mergeRunStats(loadGlyphStats(), result.mode, seen, mistakes),
+    );
   }, [result]);
 
   function start(mode: ScriptId) {
     game.start(mode);
+  }
+
+  function resetStats(mode: ScriptId) {
+    setGlyphStats(resetGlyphStats(loadGlyphStats(), mode));
   }
 
   if (game.state?.phase === 'finished' && game.state.result) {
@@ -71,6 +79,7 @@ export default function App() {
     <StartScreen
       records={records}
       glyphStats={glyphStats}
+      onResetStats={resetStats}
       onStart={start}
     />
   );

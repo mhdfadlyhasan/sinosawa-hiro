@@ -45,6 +45,16 @@ function recordMistake(
   };
 }
 
+function recordSeen(state: GameState): Record<string, number> {
+  const seen = { ...state.seen };
+
+  for (const unit of state.current.units) {
+    seen[unit] = (seen[unit] ?? 0) + 1;
+  }
+
+  return seen;
+}
+
 export function createRun(
   mode: ScriptId,
   now: number,
@@ -73,6 +83,7 @@ export function createRun(
     correctCount: 0,
     answeredCount: 0,
     mistakes: {},
+    seen: {},
     missed: [],
     current,
     input: '',
@@ -132,14 +143,16 @@ export function finishRun(state: GameState, now: number): GameState {
 function failQuestion(
   state: GameState,
   now: number,
-  kind: Extract<FeedbackKind, 'skip' | 'limit' | 'timeout'>,
+  kind: Extract<FeedbackKind, 'limit' | 'timeout'>,
   answer?: string,
 ): GameState {
   const mistake = recordMistake(state);
+  const seen = recordSeen(state);
   const hearts = Math.max(0, state.hearts - 1);
   const failed: GameState = {
     ...state,
     ...mistake,
+    seen,
     hearts,
     cleanStreak: 0,
     answeredCount: state.answeredCount + 1,
@@ -217,10 +230,8 @@ export function tick(state: GameState, now: number): GameState {
   if (state.locked) {
     const feedbackKind = state.feedback?.kind;
     const feedbackDelay =
-      feedbackKind === 'skip' ||
-      feedbackKind === 'limit' ||
-      feedbackKind === 'timeout'
-        ? config.skipRevealMs
+      feedbackKind === 'limit' || feedbackKind === 'timeout'
+        ? config.revealDelayMs
         : config.feedbackDelayMs;
 
     if (state.feedback && now - state.feedback.at >= feedbackDelay) {
@@ -296,6 +307,7 @@ export function submitAnswer(state: GameState, now: number): GameState {
 
   return {
     ...state,
+    seen: recordSeen(state),
     score: state.score + points,
     correctCount: state.correctCount + 1,
     answeredCount: state.answeredCount + 1,
@@ -308,22 +320,6 @@ export function submitAnswer(state: GameState, now: number): GameState {
     feedback: { kind: 'correct', points, at: now },
     now,
   };
-}
-
-export function skipQuestion(state: GameState, now: number): GameState {
-  if (state.phase !== 'playing' || state.locked) {
-    return state;
-  }
-
-  if (now - state.questionStartedAt >= config.questionTimeLimitMs) {
-    return timeoutRun(state, now);
-  }
-
-  if (now - state.questionStartedAt < config.skipUnlockMs) {
-    return state;
-  }
-
-  return failQuestion(state, now, 'skip', state.current.answer);
 }
 
 export function endRun(state: GameState, now: number): GameState {
