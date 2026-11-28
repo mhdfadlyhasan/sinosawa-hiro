@@ -37,7 +37,7 @@ export default function App() {
     }
 
     savedRunId.current = result.id;
-    setRecords(addRecord(result, config.leaderboardSize));
+    setRecords(addRecord(result, config.historySize));
     setGlyphStats(
       mergeRunStats(
         loadGlyphStats(),

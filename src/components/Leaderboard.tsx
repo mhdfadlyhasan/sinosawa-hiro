@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import type { CSSProperties } from 'react';
+import { config } from '../config';
 import { SCRIPT_LIST } from '../scripts';
 import type { ScriptId } from '../scripts';
 import type { RunRecord } from '../game/types';
@@ -12,7 +13,10 @@ interface LeaderboardProps {
 
 export function Leaderboard({ records }: LeaderboardProps) {
   const [selectedMode, setSelectedMode] = useState<ScriptId>('hangul');
-  const rows = recordsForMode(records, selectedMode);
+  const rows = recordsForMode(records, selectedMode).slice(
+    0,
+    config.leaderboardSize,
+  );
   const selectedPack = SCRIPT_LIST.find((pack) => pack.id === selectedMode);
 
   return (

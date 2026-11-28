@@ -8,6 +8,7 @@ import type { RunRecord } from '../game/types';
 import { formatDuration } from '../lib/format';
 import { GlyphStatsPanel } from './GlyphStatsPanel';
 import { Leaderboard } from './Leaderboard';
+import { ProgressPanel } from './ProgressPanel';
 
 interface StartScreenProps {
   records: RunRecord[];
@@ -98,6 +99,8 @@ export function StartScreen({
       </section>
 
       <GlyphStatsPanel stats={glyphStats} onReset={onResetStats} />
+
+      <ProgressPanel records={records} />
 
       <Leaderboard records={records} />
 

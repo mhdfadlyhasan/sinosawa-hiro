@@ -10,6 +10,7 @@ Read the glyphs, type the romanization, and keep the clock moving.
 - Three configurable hearts — miss a prompt and lose one; run out and the run ends.
 - Weak-glyph weighting: prompts lean toward the glyphs you miss most.
 - Per-script glyph stats with weak/strong views and reset.
+- Session history with score/accuracy trend chart per script.
 - Local leaderboard stored in `localStorage`.
 - Installable, offline-capable PWA.
 
@@ -54,7 +55,8 @@ adjust as needed. See `src/config.ts` for parsing and clamping.
 | `VITE_STARTING_LEVEL`              | `1`               | Glyphs per prompt at the start       |
 | `VITE_MAX_SYLLABLES`               | `4`               | Max glyphs per prompt                |
 | `VITE_RUN_TIME_LIMIT_SECONDS`      | `0`               | Whole-run limit (`0` disables)       |
-| `VITE_LEADERBOARD_SIZE`            | `10`              | Runs kept per script                 |
+| `VITE_LEADERBOARD_SIZE`            | `10`              | Runs shown on the leaderboard        |
+| `VITE_HISTORY_SIZE`                | `100`             | Runs kept per script for history     |
 | `VITE_FEEDBACK_DELAY_MS`           | `450`             | Correct-answer feedback delay        |
 | `VITE_REVEAL_DELAY_MS`             | `1500`            | Answer-reveal delay on a missed item |
 | `VITE_BASE_PATH`                   | `/sinosawa-hiro/` | Public base path at build time       |
@@ -84,5 +86,5 @@ VITE_BASE_PATH=/my-repo/ npm run build
 
 All progress is stored locally in the browser:
 
-- `sinosawa-hiro:records:v1` — leaderboard runs
+- `sinosawa-hiro:records:v1` — run history (kept up to `VITE_HISTORY_SIZE` per script)
 - `sinosawa-hiro:glyph-stats:v2` — per-glyph seen/miss counts (v1 is migrated)

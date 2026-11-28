@@ -70,20 +70,25 @@ export function sortRecords(records: RunRecord[]): RunRecord[] {
   });
 }
 
+export function trimHistory(records: RunRecord[], limit: number): RunRecord[] {
+  const modes = new Set(records.map((entry) => entry.mode));
+
+  return [...modes]
+    .flatMap((mode) =>
+      records
+        .filter((entry) => entry.mode === mode)
+        .sort((a, b) => a.endedAt.localeCompare(b.endedAt))
+        .slice(-limit),
+    )
+    .sort((a, b) => a.endedAt.localeCompare(b.endedAt));
+}
+
 export function addRecord(record: RunRecord, limit: number): RunRecord[] {
   const allRecords = [
     ...loadRecords().filter((existing) => existing.id !== record.id),
     record,
   ];
-  const modes = new Set(allRecords.map((entry) => entry.mode));
-  const trimmed = [...modes]
-    .flatMap((mode) =>
-      sortRecords(allRecords.filter((entry) => entry.mode === mode)).slice(
-        0,
-        limit,
-      ),
-    )
-    .sort((a, b) => a.endedAt.localeCompare(b.endedAt));
+  const trimmed = trimHistory(allRecords, limit);
 
   if (typeof window !== 'undefined') {
     try {

@@ -17,6 +17,14 @@ const maxSyllables = Math.floor(
   numberFromEnv(import.meta.env.VITE_MAX_SYLLABLES, 4, 1, 8),
 );
 
+const leaderboardSize = Math.floor(
+  numberFromEnv(import.meta.env.VITE_LEADERBOARD_SIZE, 10, 1, 100),
+);
+
+const historySize = Math.floor(
+  numberFromEnv(import.meta.env.VITE_HISTORY_SIZE, 100, leaderboardSize, 1000),
+);
+
 export const config = Object.freeze({
   questionTimeLimitMs:
     numberFromEnv(
@@ -47,9 +55,8 @@ export const config = Object.freeze({
   runTimeLimitMs:
     numberFromEnv(import.meta.env.VITE_RUN_TIME_LIMIT_SECONDS, 0, 0, 3600) *
     1000,
-  leaderboardSize: Math.floor(
-    numberFromEnv(import.meta.env.VITE_LEADERBOARD_SIZE, 10, 1, 100),
-  ),
+  leaderboardSize,
+  historySize,
   feedbackDelayMs: Math.floor(
     numberFromEnv(import.meta.env.VITE_FEEDBACK_DELAY_MS, 450, 0, 5000),
   ),
